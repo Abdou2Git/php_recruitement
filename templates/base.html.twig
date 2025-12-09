@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Recruitment Platform{% endblock %}</title>
+
+    {# Bootstrap 5 CSS #}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    {% block stylesheets %}
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .content {
+            flex: 1;
+        }
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .card-offer {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-offer:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-favorite {
+            border: none;
+            background: none;
+            color: #dc3545;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0;
+        }
+        .btn-favorite:hover {
+            color: #bb2d3b;
+        }
+        .btn-favorite.active i {
+            fill: currentColor;
+        }
+    </style>
+    {% endblock %}
+</head>
+<body>
+    {# Navigation Bar #}
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center fw-bold" href="{{ path('app_home') }}">
+                <img src="{{ asset('images/tekup-logo.png') }}"
+                     alt="Tekup University"
+                     height="40"
+                     class="me-2"
+                     onerror="this.style.display='none'">
+                <span class="text-primary">Recruitment Platform</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if app.user %}
+                        {% if is_granted('ROLE_RECRUITER') %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('recruiter_offers') }}">
+                                    <i class="bi bi-list-ul"></i> My Offers
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('recruiter_offer_new') }}">
+                                    <i class="bi bi-plus-circle"></i> New Offer
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('recruiter_applications') }}">
+                                    <i class="bi bi-file-earmark-text"></i> Applications
+                                </a>
+                            </li>
+                        {% endif %}
+                        {% if is_granted('ROLE_CANDIDATE') %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('candidate_offers') }}">
+                                    <i class="bi bi-search"></i> Browse Offers
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('candidate_favorites') }}">
+                                    <i class="bi bi-heart-fill"></i> Favorites
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('candidate_applications') }}">
+                                    <i class="bi bi-file-earmark-check"></i> My Applications
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link position-relative" href="{{ path('notifications_index') }}">
+                                    <i class="bi bi-bell-fill"></i> Notifications
+                                    {% set unreadCount = app.user.notifications|filter(n => not n.isRead)|length %}
+                                    {% if unreadCount > 0 %}
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                            {{ unreadCount }}
+                                            <span class="visually-hidden">unread notifications</span>
+                                        </span>
+                                    {% endif %}
+                                </a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i> {{ app.user.fullName }}
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                <li>
+                                    <a class="dropdown-item" href="{{ path('app_logout') }}">
+                                        <i class="bi bi-box-arrow-right"></i> Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_login') }}">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_register') }}">
+                                <i class="bi bi-person-plus"></i> Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {# Flash Messages #}
+    <div class="container mt-4">
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    {# Main Content #}
+    <main class="content">
+        {% block body %}{% endblock %}
+    </main>
+
+    {# Footer #}
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container text-center">
+            <img src="{{ asset('images/tekup-logo.png') }}"
+                 alt="Tekup University"
+                 height="30"
+                 class="mb-2"
+                 onerror="this.style.display='none'">
+            <p class="mb-1">&copy; {{ 'now'|date('Y') }} Tekup University - Recruitment Platform</p>
+            <small>Built with Symfony 6.0 & Bootstrap 5</small>
+        </div>
+    </footer>
+
+    {# Bootstrap 5 JavaScript Bundle #}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

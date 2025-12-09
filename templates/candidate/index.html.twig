@@ -1,0 +1,102 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Browse Offers - Candidate{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold">
+                <i class="bi bi-search text-primary"></i> Browse Job Offers
+            </h1>
+            <p class="text-muted">Discover your next career opportunity</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ path('candidate_favorites') }}" class="btn btn-outline-danger btn-lg">
+                <i class="bi bi-heart-fill"></i> My Favorites
+            </a>
+        </div>
+    </div>
+
+    {% if offers|length == 0 %}
+        <div class="alert alert-info d-flex align-items-center" role="alert">
+            <i class="bi bi-info-circle-fill me-2 fs-4"></i>
+            <div>
+                <h5 class="alert-heading">No offers available</h5>
+                <p class="mb-0">There are no active job offers at the moment. Please check back later.</p>
+            </div>
+        </div>
+    {% else %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for offer in offers %}
+                <div class="col">
+                    <div class="card h-100 card-offer shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-light text-dark">
+                                    {{ offer.contractType|upper }}
+                                </span>
+                                {% if offer.id in favoriteOfferIds %}
+                                    <form method="post" action="{{ path('candidate_offer_unfavorite', {'id': offer.id}) }}" style="display: inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('unfavorite' ~ offer.id) }}">
+                                        <button type="submit" class="btn-favorite active" title="Remove from favorites">
+                                            <i class="bi bi-heart-fill"></i>
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{{ path('candidate_offer_favorite', {'id': offer.id}) }}" style="display: inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('favorite' ~ offer.id) }}">
+                                        <button type="submit" class="btn-favorite" title="Add to favorites">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">{{ offer.title }}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">
+                                <i class="bi bi-building"></i> {{ offer.company }}
+                            </h6>
+                            {% if offer.location %}
+                                <p class="text-muted small mb-2">
+                                    <i class="bi bi-geo-alt"></i> {{ offer.location }}
+                                </p>
+                            {% endif %}
+                            {% if offer.salary %}
+                                <p class="text-success fw-bold mb-2">
+                                    <i class="bi bi-cash"></i> {{ offer.salary }}
+                                </p>
+                            {% endif %}
+                            <p class="card-text text-muted small">
+                                {{ offer.description|length > 100 ? offer.description|slice(0, 100) ~ '...' : offer.description }}
+                            </p>
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-clock"></i> Posted {{ offer.createdAt|date('M d, Y') }}
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-grid gap-2">
+                                <a href="{{ path('candidate_offer_show', {'id': offer.id}) }}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                                {% if offer.id in appliedOfferIds %}
+                                    <button class="btn btn-success btn-sm" disabled>
+                                        <i class="bi bi-check-circle"></i> Applied
+                                    </button>
+                                {% else %}
+                                    <a href="{{ path('candidate_offer_apply', {'id': offer.id}) }}"
+                                       class="btn btn-success btn-sm">
+                                        <i class="bi bi-send"></i> Apply Now
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Apply to {{ offer.title }} - Candidate{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <a href="{{ path('candidate_offer_show', {'id': offer.id}) }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Offer
+                </a>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-file-earmark-plus"></i> Apply to Position
+                    </h1>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info mb-4">
+                        <h5 class="alert-heading">
+                            <i class="bi bi-briefcase"></i> {{ offer.title }}
+                        </h5>
+                        <p class="mb-1"><strong>Company:</strong> {{ offer.company }}</p>
+                        {% if offer.location %}
+                            <p class="mb-0"><strong>Location:</strong> {{ offer.location }}</p>
+                        {% endif %}
+                    </div>
+
+                    {{ form_start(form) }}
+                        <div class="mb-4">
+                            {{ form_label(form.cvFile, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.cvFile) }}
+                            {{ form_errors(form.cvFile) }}
+                            {{ form_help(form.cvFile) }}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form_label(form.coverLetter, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.coverLetter) }}
+                            {{ form_errors(form.coverLetter) }}
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Optional: Explain why you're interested in this position
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form_label(form.additionalInfo, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.additionalInfo) }}
+                            {{ form_errors(form.additionalInfo) }}
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Optional: Share additional information about your skills or experience
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ path('candidate_offer_show', {'id': offer.id}) }}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-send"></i> Submit Application
+                            </button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

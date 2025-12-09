@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Welcome - Recruitment Platform{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            {# Hero Section #}
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold text-primary mb-3">
+                    <i class="bi bi-briefcase-fill"></i> Welcome to Recruitment Platform
+                </h1>
+                <p class="lead text-muted">
+                    Connect recruiters with talented candidates. Find your next opportunity or discover your next hire.
+                </p>
+            </div>
+
+            {# Features Section #}
+            <div class="row g-4 mb-5">
+                <div class="col-md-6">
+                    <div class="card h-100 border-primary shadow-sm">
+                        <div class="card-body text-center p-5">
+                            <div class="mb-3">
+                                <i class="bi bi-person-badge display-1 text-primary"></i>
+                            </div>
+                            <h3 class="card-title h4 mb-3">For Recruiters</h3>
+                            <p class="card-text text-muted mb-4">
+                                Post job offers, manage your listings, and find the perfect candidates for your company.
+                            </p>
+                            <ul class="list-unstyled text-start">
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Create and manage job offers</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Edit and update listings</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Track offer status</li>
+                            </ul>
+                            {% if not app.user %}
+                                <a href="{{ path('app_register') }}" class="btn btn-primary mt-3">
+                                    <i class="bi bi-person-plus"></i> Register as Recruiter
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card h-100 border-success shadow-sm">
+                        <div class="card-body text-center p-5">
+                            <div class="mb-3">
+                                <i class="bi bi-people-fill display-1 text-success"></i>
+                            </div>
+                            <h3 class="card-title h4 mb-3">For Candidates</h3>
+                            <p class="card-text text-muted mb-4">
+                                Browse available positions, save your favorites, and apply to jobs that match your skills.
+                            </p>
+                            <ul class="list-unstyled text-start">
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Browse job opportunities</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Save favorite offers</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> View detailed job descriptions</li>
+                            </ul>
+                            {% if not app.user %}
+                                <a href="{{ path('app_register') }}" class="btn btn-success mt-3">
+                                    <i class="bi bi-person-plus"></i> Register as Candidate
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# CTA Section #}
+            {% if not app.user %}
+                <div class="text-center bg-light rounded p-5">
+                    <h3 class="mb-3">Ready to get started?</h3>
+                    <p class="text-muted mb-4">Join our platform today and take the next step in your career journey.</p>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{{ path('app_register') }}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-person-plus"></i> Create Account
+                        </a>
+                        <a href="{{ path('app_login') }}" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center bg-light rounded p-5">
+                    <h3 class="mb-3">Welcome back, {{ app.user.fullName }}!</h3>
+                    <p class="text-muted mb-4">
+                        {% if is_granted('ROLE_RECRUITER') %}
+                            Manage your job offers or create a new one.
+                        {% else %}
+                            Start browsing available job opportunities.
+                        {% endif %}
+                    </p>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        {% if is_granted('ROLE_RECRUITER') %}
+                            <a href="{{ path('recruiter_offers') }}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-list-ul"></i> My Offers
+                            </a>
+                            <a href="{{ path('recruiter_offer_new') }}" class="btn btn-success btn-lg">
+                                <i class="bi bi-plus-circle"></i> Create New Offer
+                            </a>
+                        {% else %}
+                            <a href="{{ path('candidate_offers') }}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-search"></i> Browse Offers
+                            </a>
+                            <a href="{{ path('candidate_favorites') }}" class="btn btn-success btn-lg">
+                                <i class="bi bi-heart-fill"></i> My Favorites
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

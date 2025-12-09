@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Offer - Recruiter{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <a href="{{ path('recruiter_offers') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to My Offers
+                </a>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-warning">
+                    <h1 class="h3 mb-0">
+                        <i class="bi bi-pencil"></i> Edit Job Offer
+                    </h1>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle"></i>
+                        Editing: <strong>{{ offer.title }}</strong>
+                    </div>
+
+                    {{ form_start(form) }}
+                        <div class="mb-3">
+                            {{ form_label(form.title, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.title) }}
+                            {{ form_errors(form.title) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(form.company, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.company) }}
+                            {{ form_errors(form.company) }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.location, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.location) }}
+                                {{ form_errors(form.location) }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.salary, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.salary) }}
+                                {{ form_errors(form.salary) }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(form.description, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.description) }}
+                            {{ form_errors(form.description) }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.contractType, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.contractType) }}
+                                {{ form_errors(form.contractType) }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.status, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.status) }}
+                                {{ form_errors(form.status) }}
+                            </div>
+                        </div>
+
+                        <div class="text-muted small mb-3">
+                            <i class="bi bi-clock"></i> Last updated: {{ offer.updatedAt|date('M d, Y H:i') }}
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ path('recruiter_offers') }}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="bi bi-check-circle"></i> Update Offer
+                            </button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

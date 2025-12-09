@@ -1,0 +1,141 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Application from {{ application.candidate.fullName }} - Recruiter{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="mb-4">
+                <a href="{{ path('recruiter_applications') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Applications
+                </a>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="h3 mb-0">
+                            <i class="bi bi-file-earmark-person"></i> Application Details
+                        </h1>
+                        {% if application.status == 'pending' %}
+                            <span class="badge bg-warning text-dark fs-6">Pending Review</span>
+                        {% elseif application.status == 'accepted' %}
+                            <span class="badge bg-success fs-6">Accepted</span>
+                        {% elseif application.status == 'rejected' %}
+                            <span class="badge bg-danger fs-6">Rejected</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    {# Candidate Information #}
+                    <div class="mb-4">
+                        <h5 class="fw-bold border-bottom pb-2">
+                            <i class="bi bi-person-circle"></i> Candidate Information
+                        </h5>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <p><strong>Name:</strong> {{ application.candidate.fullName }}</p>
+                                <p><strong>Email:</strong>
+                                    <a href="mailto:{{ application.candidate.email }}">{{ application.candidate.email }}</a>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Applied On:</strong> {{ application.createdAt|date('F d, Y') }} at {{ application.createdAt|date('H:i') }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Job Offer Information #}
+                    <div class="mb-4">
+                        <h5 class="fw-bold border-bottom pb-2">
+                            <i class="bi bi-briefcase"></i> Position Applied For
+                        </h5>
+                        <div class="mt-3">
+                            <h6>{{ application.offer.title }}</h6>
+                            <p class="text-muted mb-1">{{ application.offer.company }}</p>
+                            <p class="text-muted mb-1">
+                                <span class="badge bg-info">{{ application.offer.contractType|upper }}</span>
+                                {% if application.offer.location %}
+                                    <i class="bi bi-geo-alt ms-2"></i> {{ application.offer.location }}
+                                {% endif %}
+                            </p>
+                            <a href="{{ path('recruiter_offer_show', {'id': application.offer.id}) }}" class="btn btn-sm btn-outline-primary mt-2">
+                                <i class="bi bi-eye"></i> View Full Job Posting
+                            </a>
+                        </div>
+                    </div>
+
+                    {# CV/Resume #}
+                    <div class="mb-4">
+                        <h5 class="fw-bold border-bottom pb-2">
+                            <i class="bi bi-file-earmark-pdf"></i> CV / Resume
+                        </h5>
+                        <div class="mt-3">
+                            <a href="{{ asset('uploads/cvs/' ~ application.cvFilename) }}"
+                               class="btn btn-success"
+                               download
+                               target="_blank">
+                                <i class="bi bi-download"></i> Download CV
+                            </a>
+                            <small class="text-muted ms-2">{{ application.cvFilename }}</small>
+                        </div>
+                    </div>
+
+                    {# Cover Letter #}
+                    {% if application.coverLetter %}
+                        <div class="mb-4">
+                            <h5 class="fw-bold border-bottom pb-2">
+                                <i class="bi bi-file-text"></i> Cover Letter
+                            </h5>
+                            <div class="bg-light p-3 rounded mt-3">
+                                <p style="white-space: pre-line;">{{ application.coverLetter }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {# Additional Information #}
+                    {% if application.additionalInfo %}
+                        <div class="mb-4">
+                            <h5 class="fw-bold border-bottom pb-2">
+                                <i class="bi bi-info-circle"></i> Additional Information
+                            </h5>
+                            <div class="bg-light p-3 rounded mt-3">
+                                <p style="white-space: pre-line;">{{ application.additionalInfo }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {# Application Status Management #}
+                    <hr class="my-4">
+                    <div>
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-gear"></i> Update Application Status
+                        </h5>
+                        <div class="btn-group" role="group">
+                            <form method="post" action="{{ path('recruiter_application_status', {'id': application.id, 'status': 'pending'}) }}" style="display: inline;">
+                                <input type="hidden" name="_token" value="{{ csrf_token('status' ~ application.id) }}">
+                                <button type="submit" class="btn btn-warning" {% if application.status == 'pending' %}disabled{% endif %}>
+                                    <i class="bi bi-clock"></i> Mark as Pending
+                                </button>
+                            </form>
+                            <form method="post" action="{{ path('recruiter_application_status', {'id': application.id, 'status': 'accepted'}) }}" style="display: inline;">
+                                <input type="hidden" name="_token" value="{{ csrf_token('status' ~ application.id) }}">
+                                <button type="submit" class="btn btn-success" {% if application.status == 'accepted' %}disabled{% endif %}>
+                                    <i class="bi bi-check-circle"></i> Accept
+                                </button>
+                            </form>
+                            <form method="post" action="{{ path('recruiter_application_status', {'id': application.id, 'status': 'rejected'}) }}" style="display: inline;">
+                                <input type="hidden" name="_token" value="{{ csrf_token('status' ~ application.id) }}">
+                                <button type="submit" class="btn btn-danger" {% if application.status == 'rejected' %}disabled{% endif %}>
+                                    <i class="bi bi-x-circle"></i> Reject
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

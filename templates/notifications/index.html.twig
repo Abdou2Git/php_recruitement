@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notifications - Candidate{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold">
+                <i class="bi bi-bell-fill text-primary"></i> Notifications
+            </h1>
+            <p class="text-muted">Stay updated on your application status</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            {% if notifications|filter(n => not n.isRead)|length > 0 %}
+                <form method="post" action="{{ path('notifications_mark_all_read') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('mark_all_read') }}">
+                    <button type="submit" class="btn btn-outline-secondary">
+                        <i class="bi bi-check-all"></i> Mark All as Read
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if notifications|length == 0 %}
+        <div class="alert alert-info d-flex align-items-center" role="alert">
+            <i class="bi bi-info-circle-fill me-2 fs-4"></i>
+            <div>
+                <h5 class="alert-heading">No notifications</h5>
+                <p class="mb-0">You don't have any notifications yet. When recruiters review your applications, you'll see updates here.</p>
+            </div>
+        </div>
+    {% else %}
+        <div class="list-group">
+            {% for notification in notifications %}
+                <a href="{{ path('notification_mark_read', {'id': notification.id}) }}"
+                   class="list-group-item list-group-item-action {% if not notification.isRead %}list-group-item-primary{% endif %} {% if notification.type == 'success' %}border-success{% elseif notification.type == 'info' %}border-info{% endif %}">
+                    <div class="d-flex w-100 justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center mb-1">
+                                {% if notification.type == 'success' %}
+                                    <i class="bi bi-check-circle-fill text-success fs-4 me-2"></i>
+                                {% elseif notification.type == 'info' %}
+                                    <i class="bi bi-info-circle-fill text-info fs-4 me-2"></i>
+                                {% else %}
+                                    <i class="bi bi-bell-fill text-primary fs-4 me-2"></i>
+                                {% endif %}
+                                <h5 class="mb-0">{{ notification.title }}</h5>
+                            </div>
+                            <p class="mb-1">{{ notification.message }}</p>
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> {{ notification.createdAt|date('F d, Y \\a\\t H:i') }}
+                            </small>
+                            {% if not notification.isRead %}
+                                <span class="badge bg-primary ms-2">New</span>
+                            {% endif %}
+                        </div>
+                        <div class="ms-3">
+                            <i class="bi bi-chevron-right"></i>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+
+        <div class="mt-4 text-muted">
+            <p>
+                <i class="bi bi-info-circle"></i>
+                Total notifications: <strong>{{ notifications|length }}</strong>
+                | Unread: <strong>{{ notifications|filter(n => not n.isRead)|length }}</strong>
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
